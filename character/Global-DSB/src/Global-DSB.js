@@ -2,7 +2,7 @@
   "use strict";
 
   const BL = window.BL;
-  const { geometry, pushVert, face, merge } = BL.models;
+  const { geometry, pushVert, face, merge, box, bevelBox } = BL.models;
   const { hexToRgb } = BL.math;
 
   const RED = "#e53935";
@@ -10,15 +10,12 @@
   const WHITE = "#ffffff";
   const BLACK = "#111111";
   const DARK = "#8b1717";
-  const COAT = "#f3f0ea";
-  const MASK = "#6e6964";
-  const PATCH = "#8d8780";
-  const MUZZLE = "#e7e0d8";
-  const CHIN = "#f7f4ef";
-  const EAR = "#5c5752";
-  const EAR_IN = "#8a6e6a";
-  const EYE = "#3a281e";
-  const NOSE = "#2a2422";
+  const GOLD = "#e6b422";
+  const GOLD_HI = "#ffe08a";
+  const GOLD_DK = "#9a6a12";
+  const COIN = "#f7931a";
+  const COIN_DK = "#b85e00";
+  const INK = "#6a3200";
 
   const boulderGeometry = (h) => {
     const geo = geometry();
@@ -81,111 +78,108 @@
     return g;
   };
 
-  const along = (H, sections, colors, y, z) => place(H.loft(geometry(), sections, colors), Math.PI / 2, 0, 0, 0, y, z);
-
-  const ear = (H, side) => {
-    const g = geometry();
-    const pts = [[-1.35, 0], [1.4, 0.08], [1.15, 1.7], [0.2, 3.35], [-1.05, 1.7]].map(([x, y]) => [x * side, y, 0]);
-    H.slab(g, pts, [0, 0, 1], 0.3, 0.82, MASK, EAR);
-    H.slab(g, pts, [0, 0, -1], 0.2, 0.88, MASK, EAR);
-    H.slab(g, [[-0.55 * side, 0.4, 0.32], [0.62 * side, 0.45, 0.32], [0.1 * side, 2.45, 0.32]], [0, 0, 1], 0.05, 0.88, EAR_IN);
-    return place(g, 0.02, 0.18 * side, 0.38 * side, 1.7 * side, 8.95, 4.7);
-  };
-
-  const patch = (H, pts, n) => {
-    const g = geometry();
-    H.slab(g, pts, n, 0.05, 0.94, PATCH, PATCH);
-    return g;
-  };
-
-  const bonnieBody = (H) => {
-    const body = along(H, [
-      [0, 2.05, 1.85, 1.15],
-      [0.7, 2.65, 2.3, 1.35],
-      [2.0, 2.9, 2.25, 1.45],
-      [3.6, 3.05, 2.4, 1.5],
-      [5.2, 3.35, 2.65, 1.55],
-      [6.5, 3.05, 2.45, 1.45],
-      [7.3, 2.3, 2.0, 1.2]
-    ], COAT, 4.05, -4.05);
-    const neck = along(H, [
-      [0, 1.85, 1.55, 0.5],
-      [1.35, 2.05, 1.7, 0.55]
-    ], COAT, 6.25, 2.65);
-    const head = along(H, [
-      [0, 2.35, 1.85, 0.55],
-      [0.8, 2.85, 2.15, 0.7],
-      [1.9, 2.7, 1.95, 0.6],
-      [2.45, 1.7, 1.2, 0.4]
-    ], MASK, 7.55, 3.55);
-    const muzzle = along(H, [
-      [0, 1.55, 0.78, 0.28],
-      [0.7, 1.35, 0.68, 0.24],
-      [1.15, 0.85, 0.46, 0.16]
-    ], MUZZLE, 6.85, 5.7);
-    const chin = along(H, [
-      [0, 1.15, 0.42, 0.16],
-      [0.85, 0.85, 0.32, 0.12]
-    ], CHIN, 6.35, 5.55);
-    const nose = along(H, [
-      [0, 0.55, 0.3, 0.12],
-      [0.28, 0.42, 0.22, 0.08]
-    ], NOSE, 7.0, 6.85);
-    const chest = along(H, [
-      [0, 1.85, 0.95, 0.34],
-      [1.7, 2.05, 1.1, 0.38]
-    ], CHIN, 3.05, 2.45);
-    const throat = along(H, [
-      [0, 1.35, 0.55, 0.22],
-      [1.15, 1.45, 0.62, 0.24]
-    ], CHIN, 5.55, 3.55);
-    for (const side of [-1, 1]) {
-      H.slab(head, [[0.38 * side, 8.02, 6.35], [1.38 * side, 7.92, 6.35], [1.46 * side, 8.78, 6.35], [0.46 * side, 8.88, 6.35]], [0, 0, 1], 0.06, 1, EYE);
-      H.slab(head, [[0.62 * side, 8.18, 6.42], [1.16 * side, 8.14, 6.42], [1.18 * side, 8.68, 6.42], [0.66 * side, 8.72, 6.42]], [0, 0, 1], 0.04, 1, "#241812");
-      H.slab(head, [[0.92 * side, 8.48, 6.48], [1.08 * side, 8.48, 6.48], [1.08 * side, 8.64, 6.48], [0.92 * side, 8.64, 6.48]], [0, 0, 1], 0.02, 1, WHITE);
+  const rayGun = (h) => {
+    const H = BL.heroBody;
+    const alongZ = (sections, colors, y) => place(H.loft(geometry(), sections.map(([z, r]) => [z * h, r * h, r * h, r * 0.35 * h]), colors), Math.PI / 2, 0, 0, 0, y * h, 0);
+    const bits = [
+      bevelBox({ w: 0.08 * h, h: 0.12 * h, d: 0.26 * h, bevel: 0.01 * h, color: GOLD_DK, offset: { y: -0.025 * h, z: -0.37 * h } }),
+      box({ w: 0.086 * h, h: 0.13 * h, d: 0.022 * h, color: GOLD, offset: { y: -0.035 * h, z: -0.51 * h } }),
+      bevelBox({ w: 0.1 * h, h: 0.12 * h, d: 0.38 * h, bevel: 0.012 * h, color: GOLD_HI, offset: { y: 0.01 * h, z: -0.03 * h } }),
+      bevelBox({ w: 0.07 * h, h: 0.028 * h, d: 0.24 * h, bevel: 0.006 * h, color: GOLD, offset: { y: 0.078 * h, z: 0.01 * h } }),
+      bevelBox({ w: 0.052 * h, h: 0.17 * h, d: 0.058 * h, bevel: 0.008 * h, color: GOLD_DK, offset: { y: -0.135 * h, z: -0.184 * h } }),
+      box({ w: 0.04 * h, h: 0.012 * h, d: 0.09 * h, color: GOLD, offset: { y: -0.128 * h, z: -0.1 * h } }),
+      box({ w: 0.014 * h, h: 0.042 * h, d: 0.012 * h, color: GOLD_HI, offset: { y: -0.082 * h, z: -0.112 * h } }),
+      bevelBox({ w: 0.088 * h, h: 0.09 * h, d: 0.2 * h, bevel: 0.01 * h, color: GOLD, offset: { y: -0.004 * h, z: 0.25 * h } }),
+      box({ w: 0.034 * h, h: 0.034 * h, d: 0.28 * h, color: GOLD_HI, offset: { y: -0.008 * h, z: 0.48 * h } }),
+      box({ w: 0.012 * h, h: 0.036 * h, d: 0.014 * h, color: GOLD, offset: { y: 0.09 * h, z: -0.16 * h } }),
+      box({ w: 0.01 * h, h: 0.04 * h, d: 0.012 * h, color: GOLD, offset: { y: 0.078 * h, z: 0.58 * h } }),
+      alongZ([[0.36, 0.022], [0.4, 0.03]], [GOLD, GOLD_HI], -0.008)
+    ];
+    for (const z of [0.42, 0.48, 0.54]) {
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        bits.push(box({
+          w: 0.016 * h, h: 0.016 * h, d: 0.018 * h, color: "#ffb020", emissive: 1.15,
+          offset: { x: Math.cos(a) * 0.04 * h, y: -0.008 * h + Math.sin(a) * 0.04 * h, z: z * h }
+        }));
+      }
     }
-    return merge(
-      body, neck, head, muzzle, chin, nose, chest, throat,
-      ear(H, -1), ear(H, 1),
-      patch(H, [[3.38, 6.45, 1.35], [3.38, 6.7, 2.45], [3.38, 5.85, 3.05], [3.38, 4.85, 2.55], [3.38, 5.05, 1.45]], [1, 0, 0]),
-      patch(H, [[-3.38, 6.4, 1.15], [-3.38, 6.65, 2.35], [-3.38, 5.7, 2.95], [-3.38, 4.75, 2.35], [-3.38, 5.0, 1.25]], [-1, 0, 0]),
-      patch(H, [[-1.85, 6.62, 0.15], [-0.55, 6.78, 0.7], [0.75, 6.68, 0.25], [1.45, 6.4, -0.7], [0.35, 6.48, -1.45], [-1.05, 6.52, -1.25], [-1.95, 6.35, -0.35]], [0, 1, 0]),
-      patch(H, [[-1.05, 6.5, -2.55], [0.35, 6.62, -2.15], [1.25, 6.4, -2.75], [0.55, 6.22, -3.35], [-0.75, 6.28, -3.4], [-1.35, 6.2, -2.95]], [0, 1, 0])
-    );
+    bits.push(alongZ([[0.58, 0.03], [0.64, 0.042], [0.68, 0.024]], [GOLD_HI, GOLD, "#ffe08a"], -0.008));
+    bits.push(box({ w: 0.028 * h, h: 0.028 * h, d: 0.02 * h, color: "#ffd27a", emissive: 1.35, offset: { y: -0.008 * h, z: 0.69 * h } }));
+    const badge = geometry();
+    const facePts = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      facePts.push([0.056 * h, 0.012 * h + Math.sin(a) * 0.03 * h, -0.02 * h + Math.cos(a) * 0.03 * h]);
+    }
+    H.slab(badge, facePts, [1, 0, 0], 0.008 * h, 0.92, COIN, COIN_DK);
+    bits.push(badge);
+    const mark = (w, hh, d, y, z) => bits.push(box({ w: 0.006 * h, h: hh * h, d: d * h, color: "#ffc233", emissive: 1.25, offset: { x: 0.066 * h, y: y * h, z: z * h } }));
+    mark(0.006, 0.026, 0.006, 0.012, -0.028);
+    mark(0.006, 0.026, 0.006, 0.012, -0.012);
+    mark(0.006, 0.007, 0.018, 0.022, -0.016);
+    mark(0.006, 0.007, 0.018, 0.012, -0.014);
+    mark(0.006, 0.007, 0.018, 0.002, -0.016);
+    return merge(...bits);
   };
 
-  const bonnieLeg = (H) => H.loft(geometry(), [
-    [-3.15, 0.82, 0.9, 0.26, 0, 0.14],
-    [-2.7, 0.76, 0.82, 0.24, 0, 0.1],
-    [-0.4, 0.84, 0.88, 0.26],
-    [0.4, 1.05, 1.05, 0.3]
-  ], [COAT, COAT, COAT]);
+  const rgbOf = (color) => typeof color === "string" ? hexToRgb(color) : color;
+  const near = (color, hex) => {
+    const a = rgbOf(color), b = hexToRgb(hex);
+    return Math.abs(a[0] - b[0]) < 3 && Math.abs(a[1] - b[1]) < 3 && Math.abs(a[2] - b[2]) < 3;
+  };
+  const leopard = (k) => {
+    const body = BL.bodyFrameV2.build(k);
+    const geo = body.torso;
+    const tan = hexToRgb("#dba847");
+    const cloth = ["#16535a", "#103d49", "#67331f", "#48221a", "#ce8746", "#96562f"];
+    for (const f of geo.faces) if (cloth.some((hex) => near(f.color, hex))) f.color = tan;
+    const bits = [];
+    let n = 0;
+    for (const f of geo.faces) {
+      if (!near(f.color, "#dba847")) continue;
+      let x = 0, y = 0, z = 0;
+      for (const i of f.i) {
+        x += geo.verts[i * 3];
+        y += geo.verts[i * 3 + 1];
+        z += geo.verts[i * 3 + 2];
+      }
+      const c = f.i.length;
+      n += 1;
+      if (n % 2) continue;
+      bits.push(box({
+        w: 0.026, h: 0.018, d: 0.01,
+        color: n % 4 ? "#2a180c" : "#3d2412",
+        offset: { x: x / c, y: y / c, z: z / c + (z >= 0 ? 0.008 : -0.008) }
+      }));
+    }
+    if (bits.length) {
+      const spots = merge(...bits);
+      const base = geo.verts.length / 3;
+      for (let i = 0; i < spots.verts.length; i++) geo.verts.push(spots.verts[i]);
+      const added = spots.faces.map((f) => ({ i: f.i.map((v) => v + base), color: f.color, emissive: f.emissive || 0 }));
+      geo.faces.splice(geo.buckle, 0, ...added);
+      geo.buckle += added.length;
+    }
+    return body;
+  };
 
-  const bonnieTail = (H) => place(H.loft(geometry(), [
-    [0, 0.32, 0.32, 0.12],
-    [0.7, 0.4, 0.36, 0.14],
-    [1.15, 0.2, 0.18, 0.07]
-  ], PATCH), -(Math.PI / 2 + 1.05), 0, 0, 0, 0, 0);
-
-  const bonnie = (k) => {
-    const H = BL.heroBody, { createNode, addChild } = BL.scene, u = k.u, h = k.h;
-    const node = createNode({
-      position: { x: 0.78 * h, y: -k.legH, z: -0.12 * h },
-      geometry: H.scaled(bonnieBody(H), u)
-    });
-    const leg = H.scaled(bonnieLeg(H), u);
-    node.legs = [[-1.45, 2.55], [1.45, 2.55], [-1.5, -2.85], [1.5, -2.85]].map(([x, z]) => {
-      const n = createNode({ position: { x: x * u, y: 3.15 * u, z: z * u }, geometry: leg });
-      addChild(node, n);
-      return n;
-    });
-    node.tail = createNode({
-      position: { x: 0, y: 4.85 * u, z: -3.85 * u },
-      geometry: H.scaled(bonnieTail(H), u)
-    });
-    addChild(node, node.tail);
-    node.packAt = { y: 6.6 * u, z: -0.5 * u, scale: 0.42 };
-    return node;
+  const fangs = (k) => {
+    const { createNode, addChild } = BL.scene;
+    const h = k.h;
+    addChild(k.parts.head, createNode({
+      geometry: box({ w: 0.035 * h, h: 0.09 * h, d: 0.028 * h, color: "#f7f3e8" }),
+      position: { x: -0.05 * h, y: -0.07 * h, z: 0.33 * h }
+    }));
+    addChild(k.parts.head, createNode({
+      geometry: box({ w: 0.035 * h, h: 0.04 * h, d: 0.028 * h, color: "#efe6d2" }),
+      position: { x: 0.05 * h, y: -0.045 * h, z: 0.33 * h }
+    }));
+    addChild(k.parts.head, createNode({
+      geometry: box({ w: 0.028 * h, h: 0.018 * h, d: 0.022 * h, color: "#cfc4ae" }),
+      position: { x: 0.058 * h, y: -0.07 * h, z: 0.335 * h },
+      rotation: { x: 0.4, y: 0.2, z: 0.5 }
+    }));
   };
 
   BL.characters.add({
@@ -193,7 +187,7 @@
     github: "Global-DSB",
     display: "Global-DSB",
     joined: 1761945600,
-    lastCommit: 1761945600,
+    lastCommit: 1798240655,
     look: {
       frame: 2,
       skin: RED,
@@ -215,10 +209,7 @@
         "Rock is best weapon!",
         "Rocco's not an NFT",
         "DSB4LIFE",
-        "LVBV",
-        "Bonnie, stay close.",
-        "Bonnie's the gray and white one.",
-        "Good girl, Bonnie."
+        "LVBV"
       ]
     },
     dress: {
@@ -265,9 +256,16 @@
           carry: { x: 0, y: Math.PI / 2, z: 0.95 }
         };
       },
+      model(k) {
+        return leopard(k);
+      },
       extras(k) {
-        k.parts.dog = bonnie(k);
-        BL.scene.addChild(k.root, k.parts.dog);
+        const { removeChild } = BL.scene;
+        k.parts.gunBody.geometry = rayGun(k.h);
+        k.parts.gunBody.visible = true;
+        for (const round of k.parts.gunBananas) if (round.parent === k.parts.gun) removeChild(k.parts.gun, round);
+        k.parts.gunBananas.length = 0;
+        fangs(k);
       }
     }
   });
