@@ -164,30 +164,12 @@
     return body;
   };
 
-  const fangs = (k) => {
-    const { createNode, addChild } = BL.scene;
-    const h = k.h;
-    addChild(k.parts.head, createNode({
-      geometry: box({ w: 0.035 * h, h: 0.09 * h, d: 0.028 * h, color: "#f7f3e8" }),
-      position: { x: -0.05 * h, y: -0.07 * h, z: 0.33 * h }
-    }));
-    addChild(k.parts.head, createNode({
-      geometry: box({ w: 0.035 * h, h: 0.04 * h, d: 0.028 * h, color: "#efe6d2" }),
-      position: { x: 0.05 * h, y: -0.045 * h, z: 0.33 * h }
-    }));
-    addChild(k.parts.head, createNode({
-      geometry: box({ w: 0.028 * h, h: 0.018 * h, d: 0.022 * h, color: "#cfc4ae" }),
-      position: { x: 0.058 * h, y: -0.07 * h, z: 0.335 * h },
-      rotation: { x: 0.4, y: 0.2, z: 0.5 }
-    }));
-  };
-
   BL.characters.add({
     handle: "Global-DSB",
     github: "Global-DSB",
     display: "Global-DSB",
     joined: 1761945600,
-    lastCommit: 1798240655,
+    lastCommit: 1798241049,
     look: {
       frame: 2,
       skin: RED,
@@ -265,7 +247,6 @@
         k.parts.gunBody.visible = true;
         for (const round of k.parts.gunBananas) if (round.parent === k.parts.gun) removeChild(k.parts.gun, round);
         k.parts.gunBananas.length = 0;
-        fangs(k);
       }
     }
   });
