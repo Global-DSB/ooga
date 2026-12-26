@@ -1,1 +1,16 @@
-{"format":1,"room":"HQ-32"}
+{
+  "format": 1,
+  "room": "HQ-32",
+  "palette": "cedar",
+  "lighting": "amber",
+  "furniture": "writing-desk",
+  "art": "none",
+  "rug": "diamond",
+  "shelf": [
+    "none",
+    "none",
+    "none"
+  ],
+  "welcome": "Welcome",
+  "study": true
+}
