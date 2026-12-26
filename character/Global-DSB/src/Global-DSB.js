@@ -123,17 +123,18 @@
     return merge(...bits);
   };
 
-  const COAT = "#f6f3ee";
-  const COAT_SHADE = "#e4ddd4";
-  const MASK = "#6a7178";
-  const MASK_DK = "#545b62";
-  const PATCH = "#5c646c";
-  const MUZZLE = "#f3efe9";
-  const CHIN = "#fffcf8";
-  const EAR = "#5a6168";
-  const EAR_IN = "#c9b0aa";
-  const IRIS = "#3a2c24";
-  const NOSE = "#2a2422";
+  const COAT = "#f7f4ef";
+  const COAT_SHADE = "#e6dfd6";
+  const MASK = "#6d757c";
+  const MASK_DK = "#4e565c";
+  const PATCH = "#555e66";
+  const MUZZLE = "#f4efe8";
+  const CHIN = "#fffdfb";
+  const EAR = "#5c646a";
+  const EAR_IN = "#d4b4ae";
+  const IRIS = "#2c221c";
+  const NOSE = "#1c1816";
+  const FOLD = "#4a5156";
 
   const along = (H, sections, colors, y, z) => place(H.loft(geometry(), sections, colors), Math.PI / 2, 0, 0, 0, y, z);
 
@@ -145,121 +146,135 @@
     return g;
   };
 
+  const oval = (cx, cy, rx, ry, z, n = 8) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+      pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, z]);
+    }
+    return pts;
+  };
+
   const bonnieEar = (H, side) => {
-    const outline = [[-1.55, 0], [1.7, 0.02], [2.25, 1.15], [2.05, 2.55], [1.15, 3.55], [0.05, 3.85], [-1.15, 3.15], [-1.85, 1.7]];
-    const g = plate(H, outline.map(([x, y]) => [x * side, y]), 0.34, 0.88, MASK, EAR);
-    H.slab(g, [[-0.7 * side, 0.55, 0.36], [1.05 * side, 0.6, 0.36], [1.15 * side, 2.35, 0.36], [0.15 * side, 3.05, 0.36], [-0.55 * side, 2.2, 0.36]], [0, 0, 1], 0.045, 0.9, EAR_IN);
-    H.slab(g, [[-0.55 * side, 0.6, -0.36], [0.85 * side, 0.65, -0.36], [0.9 * side, 2.2, -0.36], [-0.4 * side, 2.0, -0.36]], [0, 0, -1], 0.035, 0.9, MASK_DK);
-    return place(g, -0.28, 0.05 * side, 0.22 * side, 2.35 * side, 8.55, 3.85);
+    const outline = [[-1.7, 0], [1.75, 0.04], [2.15, 0.75], [2.0, 1.7], [1.15, 2.45], [0.05, 2.7], [-1.05, 2.25], [-1.8, 1.3], [-1.9, 0.4]];
+    const g = plate(H, outline.map(([x, y]) => [x * side, y]), 0.18, 0.88, MASK, EAR);
+    H.slab(g, [[-0.9 * side, 0.4, 0.19], [1.0 * side, 0.44, 0.19], [1.1 * side, 1.5, 0.19], [0.3 * side, 2.05, 0.19], [-0.75 * side, 1.4, 0.19]], [0, 0, 1], 0.03, 0.9, EAR_IN);
+    return place(g, -0.22, 0.35 * side, 0.28 * side, 2.45 * side, 8.35, 5.85);
   };
 
   const bonnieEye = (H, head, side) => {
-    const z = 4.62;
-    H.slab(head, [[0.7 * side, 7.28, z], [1.85 * side, 7.18, z], [1.95 * side, 8.28, z], [0.78 * side, 8.38, z]], [0, 0, 1], 0.05, 1, "#1a1410");
-    H.slab(head, [[0.9 * side, 7.44, z + 0.05], [1.66 * side, 7.38, z + 0.05], [1.72 * side, 8.12, z + 0.05], [0.96 * side, 8.18, z + 0.05]], [0, 0, 1], 0.032, 1, IRIS);
-    H.slab(head, [[1.12 * side, 7.62, z + 0.08], [1.46 * side, 7.62, z + 0.08], [1.46 * side, 7.96, z + 0.08], [1.12 * side, 7.96, z + 0.08]], [0, 0, 1], 0.02, 1, "#120e0c");
-    H.slab(head, [[1.16 * side, 7.86, z + 0.1], [1.32 * side, 7.86, z + 0.1], [1.32 * side, 8.02, z + 0.1], [1.16 * side, 8.02, z + 0.1]], [0, 0, 1], 0.012, 1, WHITE);
+    const z = 7.1, x = 1.48 * side, y = 7.42;
+    H.slab(head, oval(x, y, 0.62, 0.56, z), [0, 0, 1], 0.08, 1, "#161210");
+    H.slab(head, oval(x, y - 0.02, 0.38, 0.34, z + 0.06), [0, 0, 1], 0.045, 1, IRIS);
+    H.slab(head, oval(x + 0.05 * side, y - 0.02, 0.18, 0.17, z + 0.1), [0, 0, 1], 0.025, 1, "#0e0c0a");
+    H.slab(head, oval(x - 0.12 * side, y + 0.14, 0.08, 0.08, z + 0.12, 6), [0, 0, 1], 0.014, 1, WHITE);
   };
 
   const bonnieBody = (H) => {
     const body = along(H, [
-      [0, 2.45, 1.65, 0.95],
-      [0.65, 3.05, 2.05, 1.15],
-      [1.7, 3.35, 2.2, 1.25],
-      [3.0, 3.5, 2.3, 1.3],
-      [4.3, 3.6, 2.35, 1.35],
-      [5.3, 3.3, 2.15, 1.25],
-      [6.0, 2.5, 1.75, 1.0]
-    ], [COAT, COAT, COAT, COAT, COAT, COAT], 3.7, -3.15);
-    const shoulder = place(plate(H, [[-1.3, -1.1], [1.5, -0.8], [1.7, 0.7], [0.4, 1.35], [-1.5, 0.8]], 0.08, 0.9, PATCH, MASK_DK), 0.15, 0.2, 0.55, 3.15, 5.15, 0.55);
-    const backPatch = place(plate(H, [[-1.6, -0.9], [1.4, -1.1], [1.8, 0.4], [0.2, 1.2], [-1.7, 0.5]], 0.07, 0.9, PATCH, MASK_DK), Math.PI / 2, 0.1, 0, 0.35, 5.85, -0.85);
-    const hipPatch = place(plate(H, [[-1.1, -0.7], [1.2, -0.5], [1.0, 0.7], [-0.9, 0.85]], 0.07, 0.9, PATCH, MASK_DK), -0.2, -0.15, -0.4, -3.2, 4.85, -1.7);
-    const belly = along(H, [
-      [0.8, 1.7, 0.55, 0.22],
-      [2.6, 2.0, 0.68, 0.26],
-      [4.6, 1.75, 0.58, 0.22]
-    ], CHIN, 2.55, -0.7);
-    const neck = along(H, [
-      [0, 2.05, 1.7, 0.5],
-      [1.15, 2.25, 1.85, 0.55]
-    ], CHIN, 5.85, 2.15);
-    const head = along(H, [
-      [0, 2.85, 2.15, 0.55],
-      [0.45, 3.4, 2.45, 0.7],
-      [1.15, 3.3, 2.3, 0.65],
-      [1.55, 2.55, 1.8, 0.48]
-    ], MASK, 7.25, 2.95);
-    const muzzle = along(H, [
-      [0, 2.25, 0.82, 0.26],
-      [0.5, 2.05, 0.74, 0.24],
-      [0.9, 1.45, 0.52, 0.16]
-    ], MUZZLE, 6.38, 4.4);
-    const jowlL = along(H, [[0, 0.55, 0.42, 0.14], [0.55, 0.42, 0.32, 0.1]], MUZZLE, 6.15, 4.55);
-    const jowlR = along(H, [[0, 0.55, 0.42, 0.14], [0.55, 0.42, 0.32, 0.1]], MUZZLE, 6.15, 4.55);
-    place(jowlL, 0, 0, 0, -1.55, 0, 0);
-    place(jowlR, 0, 0, 0, 1.55, 0, 0);
-    const chin = along(H, [
-      [0, 1.45, 0.36, 0.12],
-      [0.6, 1.15, 0.28, 0.1]
-    ], CHIN, 5.95, 4.25);
-    const nose = along(H, [
-      [0, 0.7, 0.32, 0.12],
-      [0.28, 0.52, 0.24, 0.09]
-    ], NOSE, 6.72, 5.05);
+      [-5.5, 2.2, 1.75, 0.58],
+      [-4.3, 2.85, 2.25, 0.75],
+      [-2.5, 3.15, 2.45, 0.85],
+      [-0.5, 3.2, 2.35, 0.88],
+      [1.5, 3.45, 2.7, 0.95],
+      [3.2, 3.3, 2.5, 0.9],
+      [4.4, 2.45, 1.9, 0.62]
+    ], COAT, 3.7, 0);
+    const shoulder = place(plate(H, [[-1.55, -1.35], [1.6, -1.15], [1.8, 0.4], [0.6, 1.5], [-1.4, 1.15]], 0.05, 0.94, PATCH, MASK_DK), 0.05, 0.1, 1.52, 3.25, 4.45, 0.9);
+    const backPatch = place(plate(H, [[-1.6, -1.05], [1.4, -1.15], [1.7, 0.3], [0.1, 1.1], [-1.55, 0.55]], 0.05, 0.94, PATCH, MASK_DK), 1.45, 0.05, 0.02, 0.05, 6.2, -1.2);
+    const hipPatch = place(plate(H, [[-1.05, -0.85], [1.15, -0.7], [1.05, 0.75], [-0.95, 0.9]], 0.05, 0.94, PATCH, MASK_DK), 0, -0.05, -1.45, -3.2, 4.4, -2.7);
     const chest = along(H, [
-      [0, 2.05, 1.05, 0.32],
-      [1.55, 2.25, 1.15, 0.36]
-    ], CHIN, 3.05, 2.25);
+      [2.5, 2.35, 1.4, 0.42],
+      [3.6, 2.65, 1.55, 0.46],
+      [4.55, 2.15, 1.25, 0.36]
+    ], CHIN, 2.45, 0);
+    const neck = along(H, [
+      [3.2, 2.15, 1.75, 0.55],
+      [4.5, 2.35, 1.9, 0.58],
+      [5.6, 2.15, 1.7, 0.52]
+    ], MASK, 5.45, 0);
     const throat = along(H, [
-      [0, 1.45, 0.62, 0.2],
-      [1.15, 1.6, 0.7, 0.22]
-    ], CHIN, 5.35, 3.15);
+      [3.6, 1.5, 0.82, 0.24],
+      [4.8, 1.7, 0.92, 0.28],
+      [5.7, 1.4, 0.75, 0.22]
+    ], CHIN, 4.45, 0);
+    const head = along(H, [
+      [4.7, 2.4, 1.85, 0.6],
+      [5.5, 3.2, 2.25, 0.82],
+      [6.35, 3.35, 2.35, 0.88],
+      [7.05, 3.05, 2.1, 0.75]
+    ], MASK, 6.95, 0);
+    const muzzle = along(H, [
+      [6.7, 2.05, 0.95, 0.3],
+      [7.3, 2.25, 1.05, 0.32],
+      [7.75, 1.8, 0.82, 0.26],
+      [8.05, 1.15, 0.52, 0.16]
+    ], MUZZLE, 6.2, 0);
+    const jowlL = along(H, [[6.9, 0.68, 0.48, 0.15], [7.7, 0.52, 0.36, 0.11]], MUZZLE, 5.8, 0);
+    const jowlR = along(H, [[6.9, 0.68, 0.48, 0.15], [7.7, 0.52, 0.36, 0.11]], MUZZLE, 5.8, 0);
+    place(jowlL, 0, 0, 0, -1.8, 0, 0);
+    place(jowlR, 0, 0, 0, 1.8, 0, 0);
+    const chin = along(H, [
+      [6.85, 1.5, 0.38, 0.12],
+      [7.7, 1.2, 0.3, 0.1]
+    ], CHIN, 5.5, 0);
+    const nose = along(H, [
+      [7.85, 0.82, 0.4, 0.13],
+      [8.22, 0.58, 0.28, 0.09]
+    ], NOSE, 6.4, 0);
+    const wrinkle = (y, z, w) => {
+      const g = geometry();
+      H.slab(g, [[-w, y, z], [w, y, z], [w * 0.88, y - 0.13, z], [-w * 0.88, y - 0.13, z]], [0, 0, 1], 0.04, 1, FOLD);
+      return g;
+    };
     for (const side of [-1, 1]) bonnieEye(H, head, side);
+    H.slab(muzzle, [[-1.55, 6.05, 7.7], [1.55, 6.05, 7.7], [1.3, 5.88, 7.85], [-1.3, 5.88, 7.85]], [0, -0.15, 1], 0.03, 1, "#3a3030");
     return merge(
-      body, shoulder, backPatch, hipPatch, belly, neck, head, muzzle, jowlL, jowlR, chin, nose, chest, throat,
+      body, shoulder, backPatch, hipPatch, chest, neck, throat, head, muzzle, jowlL, jowlR, chin, nose,
+      wrinkle(8.15, 7.14, 1.7), wrinkle(7.88, 7.12, 1.9),
       bonnieEar(H, -1), bonnieEar(H, 1)
     );
   };
 
   const bonnieLeg = (H) => {
     const leg = H.loft(geometry(), [
-      [-2.85, 0.82, 0.95, 0.24, 0, 0.18],
-      [-2.35, 0.76, 0.84, 0.22, 0, 0.1],
-      [-0.25, 0.88, 0.9, 0.26],
-      [0.5, 1.12, 1.1, 0.32]
+      [-2.42, 1.05, 1.15, 0.3, 0, 0.2],
+      [-1.8, 0.98, 1.05, 0.28, 0, 0.08],
+      [-0.25, 1.15, 1.15, 0.32],
+      [0.55, 1.45, 1.42, 0.4]
     ], [CHIN, COAT, COAT_SHADE]);
     const pad = H.loft(geometry(), [
-      [-2.92, 0.46, 0.38, 0.12, 0, 0.24],
-      [-2.7, 0.4, 0.34, 0.1, 0, 0.24]
+      [-2.55, 0.52, 0.44, 0.13, 0, 0.26],
+      [-2.25, 0.44, 0.36, 0.11, 0, 0.26]
     ], "#c4aaa4");
     return merge(leg, pad);
   };
 
   const bonnieTail = (H) => place(H.loft(geometry(), [
-    [0, 0.38, 0.34, 0.12],
-    [0.45, 0.48, 0.4, 0.14],
-    [0.85, 0.28, 0.24, 0.1],
-    [1.05, 0.12, 0.1, 0.04]
-  ], [PATCH, PATCH, COAT]), -(Math.PI / 2 + 0.85), 0, 0, 0, 0, 0);
+    [0, 0.42, 0.38, 0.12],
+    [0.4, 0.5, 0.42, 0.14],
+    [0.85, 0.32, 0.28, 0.1],
+    [1.15, 0.14, 0.12, 0.05]
+  ], [PATCH, PATCH, COAT]), -(Math.PI / 2 + 0.7), 0, 0, 0, 0, 0);
 
   const bonnie = (k) => {
     const H = BL.heroBody, { createNode, addChild } = BL.scene, u = k.u, h = k.h;
     const node = createNode({
-      position: { x: 0.82 * h, y: -k.legH, z: -0.08 * h },
+      position: { x: 0.78 * h, y: -k.legH, z: -0.12 * h },
       geometry: H.scaled(bonnieBody(H), u)
     });
     const leg = H.scaled(bonnieLeg(H), u);
-    node.legs = [[-1.55, 2.15], [1.55, 2.15], [-1.6, -2.35], [1.6, -2.35]].map(([x, z]) => {
-      const n = createNode({ position: { x: x * u, y: 2.85 * u, z: z * u }, geometry: leg });
+    node.legs = [[-1.9, 2.45], [1.9, 2.45], [-1.95, -2.7], [1.95, -2.7]].map(([x, z]) => {
+      const n = createNode({ position: { x: x * u, y: 2.42 * u, z: z * u }, geometry: leg });
       addChild(node, n);
       return n;
     });
     node.tail = createNode({
-      position: { x: 0, y: 4.55 * u, z: -3.35 * u },
+      position: { x: 0, y: 4.85 * u, z: -5.35 * u },
       geometry: H.scaled(bonnieTail(H), u)
     });
     addChild(node, node.tail);
-    node.packAt = { y: 6.35 * u, z: -0.25 * u, scale: 0.42 };
+    node.packAt = { y: 6.4 * u, z: -0.45 * u, scale: 0.42 };
     return node;
   };
 
@@ -309,7 +324,7 @@
     github: "Global-DSB",
     display: "Global-DSB",
     joined: 1761945600,
-    lastCommit: 1798242800,
+    lastCommit: 1798243503,
     look: {
       frame: 2,
       skin: RED,
