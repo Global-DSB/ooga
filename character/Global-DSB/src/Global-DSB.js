@@ -187,11 +187,11 @@
     return merge(body, belly, dorsal, lip);
   };
 
-  const fishFin = (H) => place(H.loft(geometry(), [
-    [0, 0.16, 0.55, 0.05],
-    [-0.7, 0.12, 0.95, 0.04],
-    [-1.35, 0.08, 0.35, 0.03]
-  ], [FIN, FIN_DK]), 0.15, 0, 0.55, 0, 0, 0);
+  const fishFin = (H, side) => place(H.loft(geometry(), [
+    [0, 0.2, 0.34, 0.05],
+    [-0.55, 0.42, 0.7, 0.06],
+    [-1.15, 0.28, 0.42, 0.04]
+  ], [FIN, FIN_DK]), 0.15, side * 0.35, side * 0.95, side * 0.55, -0.15, 0);
 
   const fishTail = (H) => {
     const stem = place(H.loft(geometry(), [
@@ -225,9 +225,11 @@
       position: { x: 0.72 * h, y: -k.legH, z: -0.08 * h },
       geometry: H.scaled(fishBody(H), u)
     });
-    const fin = H.scaled(fishFin(H), u);
-    node.legs = [[-1.15, 1.7], [1.15, 1.7], [-1.05, -1.5], [1.05, -1.5]].map(([x, z]) => {
-      const n = createNode({ position: { x: x * u, y: 14.4 * u, z: z * u }, geometry: fin });
+    node.legs = [[-1, 1.7], [1, 1.7], [-1, -1.5], [1, -1.5]].map(([side, z]) => {
+      const n = createNode({
+        position: { x: side * 1.15 * u, y: 14.7 * u, z: z * u },
+        geometry: H.scaled(fishFin(H, side), u)
+      });
       addChild(node, n);
       return n;
     });
@@ -292,7 +294,7 @@
     github: "Global-DSB",
     display: "Global-DSB",
     joined: 1761945600,
-    lastCommit: 1798244705,
+    lastCommit: 1798245198,
     look: {
       frame: 2,
       skin: RED,
