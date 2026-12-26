@@ -123,18 +123,14 @@
     return merge(...bits);
   };
 
-  const COAT = "#f7f4ef";
-  const COAT_SHADE = "#e6dfd6";
-  const MASK = "#6d757c";
-  const MASK_DK = "#4e565c";
-  const PATCH = "#555e66";
-  const MUZZLE = "#f4efe8";
-  const CHIN = "#fffdfb";
-  const EAR = "#5c646a";
-  const EAR_IN = "#d4b4ae";
-  const IRIS = "#2c221c";
-  const NOSE = "#1c1816";
-  const FOLD = "#4a5156";
+  const FISH = "#ff9a22";
+  const FISH_DK = "#e06a10";
+  const FISH_HI = "#ffc14d";
+  const BELLY = "#ffe3a8";
+  const FIN = "#ffb347";
+  const FIN_DK = "#f08a28";
+  const BUBBLE = "#e7f7ff";
+  const LIP = "#c45112";
 
   const along = (H, sections, colors, y, z) => place(H.loft(geometry(), sections, colors), Math.PI / 2, 0, 0, 0, y, z);
 
@@ -155,126 +151,98 @@
     return pts;
   };
 
-  const bonnieEar = (H, side) => {
-    const outline = [[-1.85, 0], [1.9, 0.05], [2.25, 0.9], [2.05, 2.05], [1.15, 3.05], [0.05, 3.35], [-1.15, 2.85], [-1.95, 1.7], [-2.05, 0.55]];
-    const g = plate(H, outline.map(([x, y]) => [x * side, y]), 0.16, 0.9, MASK, EAR);
-    H.slab(g, [[-1.0 * side, 0.45, 0.17], [1.05 * side, 0.5, 0.17], [1.15 * side, 1.85, 0.17], [0.25 * side, 2.55, 0.17], [-0.85 * side, 1.7, 0.17]], [0, 0, 1], 0.03, 0.9, EAR_IN);
-    return place(g, -0.06, 0.22 * side, 0.12 * side, 2.35 * side, 8.55, 5.7);
+  const fishEye = (H, head, side) => {
+    const x = 1.15 * side, y = 15.85, z = 3.55;
+    H.slab(head, oval(x, y, 0.72, 0.72, z), [side, 0, 0.15], 0.1, 1, WHITE);
+    H.slab(head, oval(x + 0.04 * side, y - 0.02, 0.4, 0.4, z + 0.04), [side, 0, 0.15], 0.06, 1, "#1a120c");
+    H.slab(head, oval(x - 0.12 * side, y + 0.16, 0.12, 0.12, z + 0.08, 6), [side, 0, 0.15], 0.03, 1, WHITE);
   };
 
-  const bonnieEye = (H, head, side) => {
-    const z = 7.06, x = 1.55 * side, y = 7.42;
-    H.slab(head, oval(x, y, 0.62, 0.56, z), [0, 0, 1], 0.08, 1, "#161210");
-    H.slab(head, oval(x, y - 0.02, 0.38, 0.34, z + 0.06), [0, 0, 1], 0.045, 1, IRIS);
-    H.slab(head, oval(x + 0.05 * side, y - 0.02, 0.18, 0.17, z + 0.1), [0, 0, 1], 0.025, 1, "#0e0c0a");
-    H.slab(head, oval(x - 0.12 * side, y + 0.14, 0.08, 0.08, z + 0.12, 6), [0, 0, 1], 0.014, 1, WHITE);
-  };
-
-  const bonnieBody = (H) => {
+  const fishBody = (H) => {
     const body = along(H, [
-      [-5.5, 2.2, 1.75, 0.58],
-      [-4.3, 2.85, 2.25, 0.75],
-      [-2.5, 3.15, 2.45, 0.85],
-      [-0.5, 3.2, 2.35, 0.88],
-      [1.5, 3.45, 2.7, 0.95],
-      [3.2, 3.3, 2.5, 0.9],
-      [4.4, 2.45, 1.9, 0.62]
-    ], COAT, 3.7, 0);
-    const shoulder = place(plate(H, [[-1.55, -1.35], [1.6, -1.15], [1.8, 0.4], [0.6, 1.5], [-1.4, 1.15]], 0.12, 0.94, PATCH, MASK_DK), Math.PI / 4, 0.1, 1.52, 3.25, 4.45, 0.9);
-    const backPatch = place(plate(H, [[-1.6, -1.05], [1.4, -1.15], [1.7, 0.3], [0.1, 1.1], [-1.55, 0.55]], 0.05, 0.94, PATCH, MASK_DK), 1.45, 0.05, 0.02, 0.05, 6.2, -1.2);
-    const hipPatch = place(plate(H, [[-1.05, -0.85], [1.15, -0.7], [1.05, 0.75], [-0.95, 0.9]], 0.12, 0.94, PATCH, MASK_DK), Math.PI / 4, -0.05, -1.45, -3.2, 4.4, -2.7);
-    const chest = along(H, [
-      [2.5, 2.35, 1.4, 0.42],
-      [3.6, 2.65, 1.55, 0.46],
-      [4.55, 2.15, 1.25, 0.36]
-    ], CHIN, 2.45, 0);
-    const neck = along(H, [
-      [3.2, 2.15, 1.75, 0.55],
-      [4.5, 2.35, 1.9, 0.58],
-      [5.6, 2.15, 1.7, 0.52]
-    ], MASK, 5.45, 0);
-    const throat = along(H, [
-      [3.6, 1.5, 0.82, 0.24],
-      [4.8, 1.7, 0.92, 0.28],
-      [5.7, 1.4, 0.75, 0.22]
-    ], CHIN, 4.45, 0);
-    const head = along(H, [
-      [4.7, 2.55, 1.9, 0.62],
-      [5.45, 3.4, 2.3, 0.88],
-      [6.3, 3.55, 2.4, 0.92],
-      [7.0, 3.25, 2.15, 0.8]
-    ], MASK, 6.95, 0);
-    const muzzle = along(H, [
-      [6.65, 2.2, 0.95, 0.3],
-      [7.15, 2.35, 1.02, 0.32],
-      [7.55, 1.9, 0.8, 0.25],
-      [7.8, 1.2, 0.52, 0.16]
-    ], MUZZLE, 6.15, 0);
-    const jowlL = along(H, [[6.9, 0.68, 0.48, 0.15], [7.7, 0.52, 0.36, 0.11]], MUZZLE, 5.8, 0);
-    const jowlR = along(H, [[6.9, 0.68, 0.48, 0.15], [7.7, 0.52, 0.36, 0.11]], MUZZLE, 5.8, 0);
-    place(jowlL, 0, 0, 0, -1.8, 0, 0);
-    place(jowlR, 0, 0, 0, 1.8, 0, 0);
-    const chin = along(H, [
-      [6.85, 1.5, 0.38, 0.12],
-      [7.7, 1.2, 0.3, 0.1]
-    ], CHIN, 5.5, 0);
-    const nose = along(H, [
-      [7.6, 0.88, 0.42, 0.14],
-      [7.98, 0.62, 0.3, 0.1]
-    ], NOSE, 6.35, 0);
-    const wrinkle = (y, z, w) => {
-      const g = geometry();
-      H.slab(g, [[-w, y, z], [w, y, z], [w * 0.88, y - 0.13, z], [-w * 0.88, y - 0.13, z]], [0, 0, 1], 0.04, 1, FOLD);
-      return g;
-    };
-    for (const side of [-1, 1]) bonnieEye(H, head, side);
-    H.slab(muzzle, [[-1.6, 6.0, 7.5], [1.6, 6.0, 7.5], [1.35, 5.84, 7.64], [-1.35, 5.84, 7.64]], [0, -0.15, 1], 0.03, 1, "#3a3030");
-    return merge(
-      body, shoulder, backPatch, hipPatch, chest, neck, throat, head, muzzle, jowlL, jowlR, chin, nose,
-      wrinkle(8.2, 7.08, 1.85), wrinkle(7.92, 7.06, 2.05), wrinkle(7.64, 7.04, 1.7),
-      bonnieEar(H, -1), bonnieEar(H, 1)
-    );
+      [-4.4, 0.55, 1.05, 0.22],
+      [-2.6, 1.05, 1.85, 0.38],
+      [-0.4, 1.28, 2.25, 0.46],
+      [1.6, 1.22, 2.15, 0.44],
+      [3.3, 0.95, 1.65, 0.34],
+      [4.6, 0.48, 0.78, 0.16]
+    ], [FISH_DK, FISH, FISH, FISH_HI, FISH_HI], 15.55, 0);
+    const belly = along(H, [
+      [-2.2, 0.72, 0.7, 0.22],
+      [0.2, 0.95, 0.85, 0.26],
+      [2.4, 0.78, 0.7, 0.22],
+      [3.8, 0.42, 0.4, 0.12]
+    ], BELLY, 14.25, 0);
+    const dorsal = place(H.loft(geometry(), [
+      [0, 0.12, 0.7, 0.04],
+      [1.3, 0.1, 1.15, 0.04],
+      [2.5, 0.08, 0.45, 0.03]
+    ], FIN), 0, 0, 0, 0, 17.4, 0.2);
+    const lip = along(H, [
+      [4.35, 0.38, 0.32, 0.1],
+      [4.85, 0.28, 0.24, 0.08]
+    ], LIP, 15.25, 0);
+    H.slab(lip, oval(0, 15.2, 0.22, 0.16, 4.95, 8), [0, 0, 1], 0.04, 0.8, "#7a2e0c");
+    for (const side of [-1, 1]) fishEye(H, body, side);
+    return merge(body, belly, dorsal, lip);
   };
 
-  const bonnieLeg = (H) => {
-    const leg = H.loft(geometry(), [
-      [-2.42, 1.05, 1.15, 0.3, 0, 0.2],
-      [-1.8, 0.98, 1.05, 0.28, 0, 0.08],
-      [-0.25, 1.15, 1.15, 0.32],
-      [0.55, 1.45, 1.42, 0.4]
-    ], [CHIN, COAT, COAT_SHADE]);
-    const pad = H.loft(geometry(), [
-      [-2.55, 0.52, 0.44, 0.13, 0, 0.26],
-      [-2.25, 0.44, 0.36, 0.11, 0, 0.26]
-    ], "#c4aaa4");
-    return merge(leg, pad);
+  const fishFin = (H) => place(H.loft(geometry(), [
+    [0, 0.16, 0.55, 0.05],
+    [-0.7, 0.12, 0.95, 0.04],
+    [-1.35, 0.08, 0.35, 0.03]
+  ], [FIN, FIN_DK]), 0.15, 0, 0.55, 0, 0, 0);
+
+  const fishTail = (H) => {
+    const stem = place(H.loft(geometry(), [
+      [0, 0.28, 0.42, 0.08],
+      [-1.1, 0.18, 0.7, 0.06],
+      [-1.8, 0.12, 1.15, 0.05]
+    ], [FISH_HI, FIN]), Math.PI / 2, 0, 0, 0, 0, 0);
+    const upper = place(H.loft(geometry(), [
+      [0, 0.1, 0.35, 0.03],
+      [1.5, 0.08, 0.85, 0.03],
+      [2.3, 0.06, 0.28, 0.02]
+    ], FIN), -0.7, 0, 0, 0, 0.15, -1.5);
+    const lower = place(H.loft(geometry(), [
+      [0, 0.1, 0.35, 0.03],
+      [1.5, 0.08, 0.85, 0.03],
+      [2.3, 0.06, 0.28, 0.02]
+    ], FIN_DK), 0.85, 0, 0, 0, -0.15, -1.5);
+    return merge(stem, upper, lower);
   };
 
-  const bonnieTail = (H) => place(H.loft(geometry(), [
-    [0, 0.42, 0.38, 0.12],
-    [0.4, 0.5, 0.42, 0.14],
-    [0.85, 0.32, 0.28, 0.1],
-    [1.15, 0.14, 0.12, 0.05]
-  ], [PATCH, PATCH, COAT]), -(Math.PI / 2 + 0.7), 0, 0, 0, 0, 0);
+  const fishBubble = (H, r) => H.loft(geometry(), [
+    [-r, r * 0.25, r * 0.25, 0.04],
+    [-r * 0.45, r * 0.9, r * 0.9, 0.16],
+    [r * 0.45, r * 0.9, r * 0.9, 0.16],
+    [r, r * 0.25, r * 0.25, 0.04]
+  ], BUBBLE);
 
-  const bonnie = (k) => {
+  const goldfish = (k) => {
     const H = BL.heroBody, { createNode, addChild } = BL.scene, u = k.u, h = k.h;
     const node = createNode({
-      position: { x: 0.78 * h, y: -k.legH, z: -0.12 * h },
-      geometry: H.scaled(bonnieBody(H), u)
+      position: { x: 0.72 * h, y: -k.legH, z: -0.08 * h },
+      geometry: H.scaled(fishBody(H), u)
     });
-    const leg = H.scaled(bonnieLeg(H), u);
-    node.legs = [[-1.9, 2.45], [1.9, 2.45], [-1.95, -2.7], [1.95, -2.7]].map(([x, z]) => {
-      const n = createNode({ position: { x: x * u, y: 2.42 * u, z: z * u }, geometry: leg });
+    const fin = H.scaled(fishFin(H), u);
+    node.legs = [[-1.15, 1.7], [1.15, 1.7], [-1.05, -1.5], [1.05, -1.5]].map(([x, z]) => {
+      const n = createNode({ position: { x: x * u, y: 14.4 * u, z: z * u }, geometry: fin });
       addChild(node, n);
       return n;
     });
     node.tail = createNode({
-      position: { x: 0, y: 4.85 * u, z: -5.35 * u },
-      geometry: H.scaled(bonnieTail(H), u)
+      position: { x: 0, y: 15.55 * u, z: -4.35 * u },
+      geometry: H.scaled(fishTail(H), u)
     });
     addChild(node, node.tail);
-    node.packAt = { y: 6.4 * u, z: -0.45 * u, scale: 0.42 };
+    [[0.02, 15.7, 5.45, 0.42], [-0.1, 16.25, 5.95, 0.3], [0.12, 16.7, 5.7, 0.22]].forEach(([x, y, z, r]) => {
+      addChild(node, createNode({
+        position: { x: x * u, y: y * u, z: z * u },
+        geometry: H.scaled(fishBubble(H, r), u)
+      }));
+    });
+    node.packAt = { y: 17.3 * u, z: -0.2 * u, scale: 0.32 };
     return node;
   };
 
@@ -324,7 +292,7 @@
     github: "Global-DSB",
     display: "Global-DSB",
     joined: 1761945600,
-    lastCommit: 1798244115,
+    lastCommit: 1798244705,
     look: {
       frame: 2,
       skin: RED,
@@ -405,7 +373,7 @@
         k.parts.gunBody.visible = true;
         for (const round of k.parts.gunBananas) if (round.parent === k.parts.gun) removeChild(k.parts.gun, round);
         k.parts.gunBananas.length = 0;
-        k.parts.dog = bonnie(k);
+        k.parts.dog = goldfish(k);
         BL.scene.addChild(k.root, k.parts.dog);
       }
     }
